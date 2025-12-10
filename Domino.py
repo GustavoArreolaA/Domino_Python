@@ -1,20 +1,52 @@
 import random
 
-def shuffle_reparto(piezas):
-    piezas_p1 = []
-    piezas_com = []
-    
-    for i in range(7):
-        lista_p1 = random.choice(piezas)
-        piezas_p1.append(lista_p1)
-        piezas.remove(lista_p1)
+def inicio_partida(piezas, jugadores):
+    random.shuffle(piezas)
 
-    for j in range(7):
-        lista_com = random.choice(piezas)
-        piezas_com.append(lista_com)
-        piezas.remove(lista_com)
+    piezas_p1 = piezas[:7]
+    piezas_com = piezas[7:14]
+    stock = piezas[14:]
+    dobles_p1 = []
+    dobles_com = []
+    init = []
+    primer_jugador = []
 
-    return piezas_p1, piezas_com
+    piezas_p1 = sorted(piezas_p1, reverse=True)
+    piezas_com = sorted(piezas_com, reverse=True)
+    stock = sorted(stock)
+
+    dobles_p1 = [p for p in piezas_p1 if p[0] == p[1]]
+    dobles_com = [p for p in piezas_com if p[0] == p[1]]
+
+    if len(dobles_p1) == 0 and len(dobles_com) == 0:
+        if piezas_p1[0] > piezas_com[0]:
+            init = piezas_p1[0]
+            primer_jugador = jugadores[1]
+        else:
+            init = piezas_com[0]
+            primer_jugador = jugadores[0]
+
+    elif len(dobles_p1) > 0 and len(dobles_com) == 0:
+        init = [dobles_p1[0]]
+        piezas_p1.remove(dobles_p1[0])
+        primer_jugador = jugadores[1]
+
+    elif len(dobles_p1) == 0 and len(dobles_com) > 0:
+        init = [dobles_com[0]]
+        piezas_com.remove(dobles_com[0])
+        primer_jugador = jugadores[0]
+
+    else:
+        if dobles_p1[0] > dobles_com[0]:
+            init = [dobles_p1[0]]
+            piezas_p1.remove(dobles_p1[0])
+            primer_jugador = jugadores[1]
+        else:
+            init = [dobles_com[0]]
+            piezas_com.remove(dobles_com[0])
+            primer_jugador = jugadores[0]
+
+    return stock, piezas_p1, piezas_com, init, primer_jugador
 
 
 piezas = [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0,6],
@@ -25,10 +57,15 @@ piezas = [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0,6],
           [5, 5], [5, 6],
           [6, 6]]
 
-p1, com = shuffle_reparto(piezas)
+jugadores = ["player","computer"]
 
-print("Pieces Player 1", p1)
-print("Pieces COM", com)
+stock, p1, com, pieza_init, initial_player  = inicio_partida(piezas, jugadores)
+
+print("Stock pieces :", stock)
+print("Computer pieces :", com)
+print("Player Pieces :", p1)
+print("Domino Snake :", pieza_init)
+print("Status :", initial_player)
         
         
     
